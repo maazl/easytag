@@ -68,25 +68,6 @@
             <object class="GtkSeparatorToolItem" id="separator1"/>
         </child>
         <child>
-            <object class="GtkToggleToolButton" id="scanner_button">
-                <property name="action-name">win.scanner</property>
-                <property name="icon-name">document-properties</property>
-                <property name="label" translatable="yes">_Show Scanner</property>
-                <property name="tooltip-text" translatable="yes">Show scanner</property>
-                <property name="visible">True</property>
-            </object>
-        </child>
-        <child>
-            <object class="GtkToolButton" id="replaygain_button">
-                <property name="action-name">win.replaygain</property>
-                <!--property name="icon-widget">replaygain_image</property-->
-                <property name="icon-name">audio-volume-medium</property>
-                <property name="label" translatable="yes">Calculate Replay_Gain</property>
-                <property name="tooltip-text" translatable="yes">Analyze selected files with ReplayGain and update the tags accordingly</property>
-                <property name="visible">False</property>
-            </object>
-        </child>
-        <child>
             <object class="GtkToolButton" id="remove_tags_button">
                 <property name="action-name">win.remove-tags</property>
                 <property name="icon-name">edit-clear</property>
@@ -158,15 +139,34 @@
             </object>
         </child>
         <child>
-            <object class="GtkSeparatorToolItem" id="separator4"/>
-        </child>
-        <child>
             <object class="GtkToolButton" id="find_button">
                 <property name="action-name">win.find</property>
                 <property name="icon-name">edit-find</property>
                 <property name="label" translatable="yes">_Find…</property>
                 <property name="tooltip-text" translatable="yes">Search filenames and tags</property>
                 <property name="visible">True</property>
+            </object>
+        </child>
+        <child>
+            <object class="GtkSeparatorToolItem" id="separator4"/>
+        </child>
+        <child>
+            <object class="GtkToggleToolButton" id="scanner_button">
+                <property name="action-name">win.scanner</property>
+                <property name="icon-name">document-properties</property>
+                <property name="label" translatable="yes">_Show Scanner</property>
+                <property name="tooltip-text" translatable="yes">Show scanner</property>
+                <property name="visible">True</property>
+            </object>
+        </child>
+        <child>
+            <object class="GtkToolButton" id="replaygain_button">
+                <property name="action-name">win.replaygain</property>
+                <!--property name="icon-widget">replaygain_image</property-->
+                <property name="icon-name">audio-volume-medium</property>
+                <property name="label" translatable="yes">Calculate Replay_Gain</property>
+                <property name="tooltip-text" translatable="yes">Analyze selected files with ReplayGain and update the tags accordingly</property>
+                <property name="visible">False</property>
             </object>
         </child>
         <child>
@@ -188,6 +188,9 @@
             </object>
         </child>
         <child>
+            <object class="GtkSeparatorToolItem" id="separator5"/>
+        </child>
+        <child>
             <object class="GtkToolButton" id="playlist_button">
                 <property name="action-name">win.show-playlist</property>
                 <property name="icon-name">document-save-as</property>
@@ -197,7 +200,16 @@
             </object>
         </child>
         <child>
-            <object class="GtkSeparatorToolItem" id="separator5"/>
+            <object class="GtkToolButton" id="play_button">
+                <property name="action-name">win.run-player</property>
+                <property name="icon-name">media-playback-start</property>
+                <property name="label" translatable="yes">_Play</property>
+                <property name="tooltip-text" translatable="yes">Run Audio Player</property>
+                <property name="visible">True</property>
+            </object>
+        </child>
+        <child>
+            <object class="GtkSeparatorToolItem" id="separator6"/>
         </child>
         <child>
             <object class="GtkToolButton" id="stop_button">

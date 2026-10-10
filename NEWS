@@ -2,6 +2,7 @@
 ============
 
     * Do not consider files with automatic changes as unsaved, use force save to override
+    * Add play button in the toolbar
 
 3.0.1 - 2026-09-18 :
 ====================

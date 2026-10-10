@@ -27,6 +27,7 @@
                     <attribute name="label" translatable="yes">Open Files With…</attribute>
                 </item>
                 <item>
+                    <attribute name="accel">&lt;Primary&gt;p</attribute>
                     <attribute name="action">win.run-player</attribute>
                     <attribute name="label" translatable="yes">Run Audio Player</attribute>
                 </item>
