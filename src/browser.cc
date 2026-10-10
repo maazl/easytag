@@ -2781,14 +2781,13 @@ static void set_cell_data(GtkTreeViewColumn* column, GtkCellRenderer* cell, GtkT
 	g_return_if_fail(file);
 	auto renderer = (const FileColumnRenderer*)data;
 	string text = renderer->RenderText(file);
-	bool saved = file->is_saved();
-	bool changed = !saved
+	bool changed = (file->FileTagCur() != file->FileTagNew() || file->FileNameCur() != file->FileNameNew())
 		&& (renderer->Column < ET_SORT_MODE_CREATION_DATE || renderer->Column >= ET_SORT_MODE_REPLAYGAIN)
 		&& text != renderer->RenderText(file, true);
 	if (changed && text.length() == 0)
 		text = "\xe2\x90\xa0"; // Symbol for Space
-	FileColumnRenderer::SetText(GTK_CELL_RENDERER_TEXT(cell),
-		text.c_str(), file->activate_bg_color, saved ? FileColumnRenderer::NORMAL : changed ? FileColumnRenderer::STRONGHIGHLIGHT : FileColumnRenderer::HIGHLIGHT);
+	FileColumnRenderer::SetText(GTK_CELL_RENDERER_TEXT(cell), text.c_str(), file->activate_bg_color,
+		(FileColumnRenderer::Highlight)(file->is_modified() * FileColumnRenderer::HIGHLIGHT | changed * FileColumnRenderer::STRONG));
 }
 
 /*

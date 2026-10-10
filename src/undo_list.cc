@@ -63,7 +63,7 @@ void UndoListBase::foreach(std::function<void(Intrusive*)> func) const
 	func(New);
 }
 
-bool UndoListBase::mark_saved() noexcept
+bool UndoListBase::set_cur() noexcept
 {	if (Cur == New)
 		return false;
 	if (Cur && !Cur->Prev && !Cur->Next)

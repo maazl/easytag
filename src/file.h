@@ -164,11 +164,10 @@ public:
 	/// Discard any global undo history
 	static void reset_undo_history() { ETHistoryFileListRedo = 0; ETHistoryFileList.clear(); }
 
-	bool is_filename_saved() const { return FileName.is_saved(); }
-	bool is_filetag_saved() const { return FileTag.is_saved() && !force_tag_save_; }
-	/// Checks if the current files had been changed but not saved.
-	/// @return \c true if the file has been saved. \c false if some changes haven't been saved.
-	bool is_saved() const { return is_filename_saved() && is_filetag_saved(); }
+	bool is_filename_modified() const { return FileName.is_modified(); }
+	bool is_filetag_modified() const { return FileTag.is_modified() && !force_tag_save_; }
+	/// Checks if the current files had been changed and should be saved.
+	bool is_modified() const { return is_filename_modified() || is_filetag_modified(); }
 
 	/// Used by read_tag implementations to identify invisible changes,
 	/// e.g. automatic tag version upgrades.

@@ -461,25 +461,33 @@ ET_File::~ET_File()
 
 bool ET_File::autofix()
 {
-  /*
-   * Process the filename and tag to generate undo if needed...
-   */
-  File_Name* fileName = new File_Name(*FileNameNew());
+	/*
+	 * Process the filename and tag to generate undo if needed...
+	 */
+	File_Name* fileName = new File_Name(*FileNameNew());
 
-  /* Convert filename extension (lower/upper). */
-  fileName->format_extension();
+	/* Convert filename extension (lower/upper). */
+	fileName->format_extension();
 
-  // Convert the illegal characters.
-  fileName->format_filepath();
+	// Convert the illegal characters.
+	fileName->format_filepath();
 
-  File_Tag* fileTag = new File_Tag(*FileTagNew());
-  fileTag->autofix();
+	File_Tag* fileTag = new File_Tag(*FileTagNew());
+	fileTag->autofix();
 
-  /*
-   * Generate undo for the file and the main undo list.
-   * If no changes detected, FileName and FileTag item are deleted.
-   */
-  return apply_changes(fileName, fileTag);
+	/*
+	 * Generate undo for the file and the main undo list.
+	 * If no changes detected, FileName and FileTag item are deleted.
+	 */
+	if (!apply_changes(fileName, fileTag))
+		return false;
+
+	// Mark this changes as not worth saving.
+	if (FileName.is_modified())
+		FileName.set_not_modified();
+	if (FileTag.is_modified())
+		FileTag.set_not_modified();
+	return true;
 }
 
 
@@ -547,7 +555,7 @@ gboolean ET_File::save_file_tag(GError **error)
 
         // mark as saved
         force_tag_save_ = false;
-        FileTag.mark_saved();
+        FileTag.set_cur();
         return TRUE;
     }
     else
@@ -567,7 +575,7 @@ gboolean ET_File::rename_file(GError **error)
 
 	gboolean rc = et_rename_file(FilePath, raw_name, error);
 	if (rc)
-	{	FileName.mark_saved();
+	{	FileName.set_cur();
 		FilePath.swap(raw_name);
 	}
 
@@ -605,7 +613,7 @@ bool ET_File::read_file(GFile *file, const gchar *root, GError **error)
 
 	/* Attach all data to this ETFile item */
 	FileName.add(new File_Name(gString(g_filename_display_name(filename))), 0);
-	FileName.mark_saved();
+	FileName.set_cur();
 
 	File_Tag* fileTag = nullptr;
 	/* Store the size and the modification time of the file
@@ -625,7 +633,7 @@ bool ET_File::read_file(GFile *file, const gchar *root, GError **error)
 		rc = false;
 	}
 	FileTag.add(fileTag, 0);
-	FileTag.mark_saved();
+	FileTag.set_cur();
 
 	return rc;
 }

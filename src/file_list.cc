@@ -208,7 +208,7 @@ ET_FileList::range_type ET_FileList::to_file_range(index_range_type range)
 bool ET_FileList::any_unsaved_in_range(const index_range_type& range)
 {	auto file_range = to_file_range(range);
 	for (auto i = file_range.first; i < file_range.second; ++i)
-		if (!i->get()->is_saved())
+		if (i->get()->is_modified())
 			return true;
 	return false;
 }
@@ -289,7 +289,7 @@ void ET_FileList::update_directory_name(const UpdateDirectoyNameArgs& args)
 bool ET_FileList::check_all_saved()
 {
 	for (const ET_File* ETFile : FileList)
-		if (!ETFile->is_saved())
+		if (ETFile->is_modified())
 			return false;
 	return true;
 }

@@ -105,7 +105,7 @@ Save_List_Of_Files(const vector<xPtr<ET_File>>& etfilelist, gboolean force_savin
         GFileInfo *fileinfo;
 
         // Count only the changed files or all files if force_saving_files==TRUE
-        if (force_saving_files || !ETFile->is_saved())
+        if (force_saving_files || ETFile->is_modified())
             nb_files_to_save++;
 
         file = g_file_new_for_path(ETFile->FilePath);
@@ -193,7 +193,7 @@ Save_List_Of_Files(const vector<xPtr<ET_File>>& etfilelist, gboolean force_savin
 
         /* We process only the files changed and not saved, or we force to save all
          * files if force_saving_files==TRUE */
-        if (force_saving_files || !ETFile->is_saved())
+        if (force_saving_files || ETFile->is_modified())
         {
             et_browser_select_file_by_et_file(window->browser(), ETFile, FALSE);
 
@@ -281,7 +281,7 @@ Save_File (ET_File *ETFile, gboolean multiple_files,
      * First part: write tag information (artist, title,...)
      */
     // Note : the option 'force_saving_files' is only used to save tags
-    if (force_saving_files || !ETFile->is_filetag_saved()) // This tag had been already saved ?
+    if (force_saving_files || ETFile->is_filetag_modified()) // This tag had been already saved ?
     {
         GtkWidget *msgdialog = NULL;
         GtkWidget *msgdialog_check_button = NULL;
@@ -358,7 +358,7 @@ Save_File (ET_File *ETFile, gboolean multiple_files,
      * Second part: rename the file
      */
     // Do only if changed! (don't take force_saving_files into account)
-    if (!ETFile->is_filename_saved()) // This filename had been already saved ?
+    if (ETFile->is_filename_modified()) // This filename had been already saved ?
     {
         GtkWidget *msgdialog = NULL;
         GtkWidget *msgdialog_check_button = NULL;
