@@ -165,7 +165,7 @@ public:
 	static void reset_undo_history() { ETHistoryFileListRedo = 0; ETHistoryFileList.clear(); }
 
 	bool is_filename_modified() const { return FileName.is_modified(); }
-	bool is_filetag_modified() const { return FileTag.is_modified() && !force_tag_save_; }
+	bool is_filetag_modified() const { return force_tag_save_ || FileTag.is_modified(); }
 	/// Checks if the current files had been changed and should be saved.
 	bool is_modified() const { return is_filename_modified() || is_filetag_modified(); }
 
