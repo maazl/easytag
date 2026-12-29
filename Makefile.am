@@ -253,18 +253,25 @@ easytag-win32-installer.nsi: easytag-win32-installer.nsi.in Makefile
 	$(AM_V_at)$(MKDIR_P) $(@D)
 	$(AM_V_at)touch $@
 
+PO_FILES = $(wildcard $(top_srcdir)/po/*.po)
+MO_FILES = $(patsubst $(top_srcdir)/po/%.po,po/%.mo,$(PO_FILES))
+
+po/%.mo: $(top_srcdir)/po/%.po
+	$(AM_V_at)$(MKDIR_P) po
+	$(AM_V_GEN)$(MSGFMT) -c -o $@ $<
+
 metainfodir = $(datadir)/metainfo
 metainfo_in_files = data/org.gnome.EasyTAG.metainfo.xml.in
 metainfo_DATA = $(metainfo_in_files:.xml.in=.xml)
-$(metainfo_DATA): $(metainfo_in_files)
-	$(AM_V_GEN)$(MSGFMT) --xml --template $< -d $(top_srcdir)/po -o $@
+$(metainfo_DATA): $(metainfo_in_files) $(MO_FILES)
+	$(AM_V_GEN)$(MSGFMT) --xml --template $< -d $(top_builddir)/po -o $@
 
 desktopdir = $(datadir)/applications
 desktop_in_files = data/org.gnome.EasyTAG.desktop.in
 $(desktop_in_files:.desktop.in=.desktop): share/glib-2.0/schemas/gschemas.compiled
 desktop_DATA = $(desktop_in_files:.desktop.in=.desktop)
-$(desktop_DATA): $(desktop_in_files)
-	$(AM_V_GEN)$(MSGFMT) --desktop --template $< -d $(top_srcdir)/po -o $@
+$(desktop_DATA): $(desktop_in_files) $(MO_FILES)
+	$(AM_V_GEN)$(MSGFMT) --desktop --template $< -d $(top_builddir)/po -o $@
 
 gsettings_ENUM_FILES = src/setting.h
 gsettings_ENUM_NAMESPACE = org.gnome.EasyTAG
@@ -558,6 +565,7 @@ CLEANFILES = \
 	$(easytag_rc) \
 	$(enum_data) \
 	$(nodist_man_MANS) \
+	$(MO_FILES) \
 	*.log \
 	easytag-$(PACKAGE_VERSION)-setup.exe \
 	easytag-win32-installer.nsi \

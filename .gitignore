@@ -46,6 +46,7 @@ configure
 /po/*.sin
 /po/.intltool-merge-cache
 /po/Makefile.in.in
+/po/Makevars.template
 /po/POTFILES
 /po/Rules-quot
 /po/easytag.pot
