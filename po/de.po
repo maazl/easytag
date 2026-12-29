@@ -3644,8 +3644,8 @@ msgstr "Sprache wird festgelegt: »%s«"
 
 #: src/application.cc
 #, c-format
-msgid "System locale is ‘%s’, using ‘%s’"
-msgstr "System-Gebietsschema ist »%s«, verwendet wird »%s«"
+msgid "System locale is ‘%s’, using ‘%s’ as fallback encoding."
+msgstr "System-Gebietsschema ist »%s«, verwende »%s« als Rückfall."
 
 #: src/application.cc
 msgid "Unable to create setting directories"

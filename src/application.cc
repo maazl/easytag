@@ -177,23 +177,12 @@ common_init (EtApplication *self)
     gtk_widget_show(GTK_WIDGET(MainWindow));
 
     /* Starting messages */
-    Log_Print (LOG_OK, _("Starting EasyTAG version %s…"), PACKAGE_VERSION);
-#ifdef G_OS_WIN32
-    if (g_getenv ("LANG"))
-    {
-        Log_Print (LOG_OK, _("Setting locale: ‘%s’"), g_getenv ("LANG"));
-    }
-#endif /* G_OS_WIN32 */
-
-    if (get_locale ())
-        Log_Print (LOG_OK,
-                   _("System locale is ‘%s’, using ‘%s’"),
-                   get_locale (), get_encoding_from_locale (get_locale ()));
+    Log_Print(LOG_OK, _("Starting EasyTAG version %s…"), PACKAGE_VERSION);
+    Log_Print(LOG_OK, _("System locale is ‘%s’, using ‘%s’ as fallback encoding."),
+    	*g_get_language_names(), get_fallback_encoding());
 
     if (settings_warning)
-    {
         Log_Print (LOG_WARNING, _("Unable to create setting directories"));
-    }
 
     /* Load the default dir when the UI is created and displayed
      * to the screen and open also the scanner window */
@@ -506,8 +495,6 @@ et_application_open (GApplication *self,
 static void
 et_application_shutdown (GApplication *application)
 {
-    Charset_Insert_Locales_Destroy ();
-
     G_APPLICATION_CLASS (et_application_parent_class)->shutdown (application);
 }
 
@@ -534,8 +521,6 @@ et_application_startup (GApplication *application)
     gtk_application_set_menubar (GTK_APPLICATION (application), menubar);
 
     g_object_unref (builder);
-
-    Charset_Insert_Locales_Init ();
 }
 
 static void

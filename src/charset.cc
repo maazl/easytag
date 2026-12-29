@@ -24,6 +24,7 @@
 
 #include "charset.h"
 
+#include <string.h>
 #include <stdlib.h>
 #include <glib/gi18n.h>
 
@@ -34,6 +35,9 @@
 #include "setting.h"
 #include "log.h"
 #include "win32/win32dep.h"
+
+#include <atomic>
+using namespace std;
 
 typedef struct
 {
@@ -135,9 +139,6 @@ static const CharsetInfo charset_trans_array[] = {
 */
 };
 
-static GHashTable *encodings;
-
-
 /* stolen from gnome-desktop-item.c */
 static gboolean
 check_locale (const char *locale)
@@ -149,250 +150,93 @@ check_locale (const char *locale)
     return TRUE;
 }
 
-/* stolen from gnome-desktop-item.c */
-G_GNUC_NULL_TERMINATED static void
-insert_locales (GHashTable *encs, const gchar *enc, ...)
-{
-    va_list args;
-    char *s;
-
-    va_start (args, enc);
-    for (;;)
-    {
-        s = va_arg (args, char *);
-        if (s == NULL)
-            break;
-        /* A GDestroyNotify is not passed, so casting away the const is
-         * safe, as the key is never freed. */
-        g_hash_table_insert (encs, s, (gpointer)enc);
-    }
-    va_end (args);
-}
-
-/* stolen from gnome-desktop-item.c */
+/* derived from from gnome-desktop-item.c */
 /* make a standard conversion table from the desktop standard spec */
-void
-Charset_Insert_Locales_Init (void)
+static constexpr const struct EncodingEntry
+{	const gchar Encoding[16];
+	const gchar* Languages;
+} EncodingMap[] =
 {
-    /* FIXME: Use g_hash_table_new_full. */
-    encodings = g_hash_table_new (g_str_hash, g_str_equal);
-
-    /* "C" is plain ascii */
-    insert_locales (encodings, "ASCII", "C", NULL);
 #ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1256", "ar", NULL); // 2006.12.31 - For testing with Arabic
+	{ "windows-1256", "ar" }, // 2006.12.31 - For testing with Arabic
 #else /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-6", "ar", NULL);
+	{ "ISO-8859-6", "ar" },
 #endif /* !G_OS_WIN32 */
-    insert_locales (encodings, "ARMSCII-8", "by", NULL);
-    insert_locales (encodings, "BIG5", "zh_TW", NULL);
-    insert_locales (encodings, "CP1251", "be", "bg", NULL);
-    if (check_locale ("EUC-CN")) {
-        insert_locales (encodings, "EUC-CN", "zh_CN", NULL);
-    } else {
-        insert_locales (encodings, "GB2312", "zh_CN", NULL);
-    }
-    insert_locales (encodings, "EUC-JP", "ja", NULL);
-    insert_locales (encodings, "EUC-KR", "ko", NULL);
-    /*insert_locales (encodings, "GEORGIAN-ACADEMY", NULL);*/
-    insert_locales (encodings, "GEORGIAN-PS", "ka", NULL);
-    insert_locales (encodings, "ISO-8859-1", "br", "ca", "da", "de", "en", "es", "eu", "fi", "fr", "gl", "it", "nl", "wa", "nb", "nn", "pt", "pt", "sv", NULL);
+	{ "ARMSCII-8", "by" },
+	{ "EUC-CN", "zh" },
+	{ "BIG5", "zh_TW zh_HK" },
+	{ "EUC-JP", "ja" },
+	{ "EUC-KR", "ko" },
+	{ "GEORGIAN-PS", "ka" },
+	{ "windows-1252", "br ca da de en es eu fi fr gl it nl wa nb nn pt pt sv" },
 #ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1250", "cs", "hr", "hu", "pl", "ro", "sk", "sl", "sq", "sr", NULL);
+	{ "windows-1250", "cs hr hu pl ro sk sl sq sr" },
 #else /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-2", "cs", "hr", "hu", "pl", "ro", "sk", "sl", "sq", "sr", NULL);
+	{ "ISO-8859-2", "cs hr hu pl ro sk sl sq sr" },
 #endif /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-3", "eo", NULL);
-    insert_locales (encodings, "ISO-8859-5", "mk", "sp", NULL);
+	{ "ISO-8859-3", "eo" },
+	{ "ISO-8859-5", "mk sp" },
 #ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1253", "el", NULL);
+	{ "windows-1253", "el" },
+	{ "windows-1254", "tr" },
 #else /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-7", "el", NULL);
+	{ "ISO-8859-7", "el" },
+	{ "ISO-8859-9", "tr" },
 #endif /* !G_OS_WIN32 */
+	{ "ISO-8859-13", "lt lv mi" },
+	{ "ISO-8859-14", "ga cy" },
+	{ "ISO-8859-15", "et" },
 #ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1254", "tr", NULL);
+	{ "windows-1251", "be bg ru" },
 #else /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-9", "tr", NULL);
+	{ "windows-1251", "be bg" },
+	{ "KOI8-R", "ru" },
 #endif /* !G_OS_WIN32 */
-    insert_locales (encodings, "ISO-8859-13", "lt", "lv", "mi", NULL);
-    insert_locales (encodings, "ISO-8859-14", "ga", "cy", NULL);
-    insert_locales (encodings, "ISO-8859-15", "et", NULL);
+	{ "KOI8-U", "uk" },
+	{ "TCVN-5712", "vi" },
+	{ "TIS-620", "th" }
 #ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1251", "ru", NULL);
-#else /* !G_OS_WIN32 */
-    insert_locales (encodings, "KOI8-R", "ru", NULL);
-#endif /* !G_OS_WIN32 */
-    insert_locales (encodings, "KOI8-U", "uk", NULL);
-    if (check_locale ("TCVN-5712")) {
-        insert_locales (encodings, "TCVN-5712", "vi", NULL);
-    } else {
-        insert_locales (encodings, "TCVN", "vi", NULL);
-    }
-    insert_locales (encodings, "TIS-620", "th", NULL);
-#ifdef G_OS_WIN32
-    insert_locales (encodings, "windows-1255", "he", NULL);
+,	{ "windows-1255", "he" }
 #endif /* G_OS_WIN32 */
-    /*insert_locales (encodings, "VISCII", NULL);*/
+};
+
+static atomic<const gchar*> FallbackCharset(nullptr);
+
+const gchar* get_fallback_encoding()
+{	if (FallbackCharset)
+		return FallbackCharset;
+
+	const gchar* cs;
+	if (!g_get_charset(&cs))
+		return FallbackCharset = cs;
+
+	// try to find old non UTF-8 charset matching the locale.
+	const gchar* const* langs = g_get_language_names();
+	const gchar* lang;
+	while ((lang = *langs++) != NULL)
+	{
+		if (strlen(lang) > 5 || !lang[1])
+			continue; // most likely something with .utf8 or "C" => ignore
+
+		for (const EncodingEntry& ee : EncodingMap)
+			if (strstr(ee.Languages, lang))
+			{	cs = ee.Encoding;
+				if (check_locale(cs))
+					return FallbackCharset = cs;
+				// try some fallback
+				if (strcmp(cs, "EUC-CN") == 0)
+					cs = "GB2312";
+				else if (strcmp(cs, "TCVN-5712") == 0)
+					cs = "TCVN";
+				else break;
+				if (check_locale(cs))
+					return FallbackCharset = cs;
+			}
+	}
+
+	// in doubt ...
+	return FallbackCharset = "windows-1252";
 }
-
-void
-Charset_Insert_Locales_Destroy (void)
-{
-    g_hash_table_destroy (encodings);
-}
-
-/*
- * get_encoding_from_locale:
- * @locale: a locale string, of the form
- *          language[_territory][.codeset][@modifer]
- *
- * Get the legacy (pre-Unicode) character encoding for the @locale, falling
- * back to a hardcoded table if is not part of @locale, and as a last resort
- * falling back to UTF-8.
- *
- * Returns: the legacy character encoding of @locale, or "UTF-8" on failure
- */
-const char *
-get_encoding_from_locale (const char *locale)
-{
-    const char *encoding;
-    GStrv variants;
-    gsize i;
-
-    g_return_val_if_fail (locale != NULL, NULL);
-
-    /* Return early if the encoding is part of the locale. */
-    encoding = strchr (locale, '.');
-
-    if (encoding != NULL)
-    {
-        /* Ignore UTF-8 (and utf8). */
-        if ((strncmp (encoding, ".UTF-8", 6) != 0)
-            && (strncmp (encoding, ".utf8", 5) != 0))
-        {
-            const gchar *modifier;
-
-            modifier = strchr (encoding, '@');
-
-            if (modifier != NULL)
-            {
-                g_warning ("%s",
-                           "Returning modifier in addition to character set");
-            }
-
-            return encoding;
-        }
-    }
-
-    /* Loop over variants of the locale, returning the first match. */
-    variants = g_get_locale_variants (locale);
-
-    for (i = 0; variants[i]; i++)
-    {
-        encoding = (const char*)g_hash_table_lookup(encodings, variants[i]);
-
-        if (encoding != NULL)
-        {
-            g_strfreev (variants);
-            return encoding;
-        }
-    }
-
-    g_strfreev (variants);
-
-    return "UTF-8";
-}
-
-/*
- * Return the locale from LANG if exists, else from LC_ALL
- *
- * http://www.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap08.html#tag_08_02
- *
- * LANG
- *     This variable shall determine the locale category for native language,
- *     local customs, and coded character set in the absence of the LC_ALL and
- *     other LC_* ( LC_COLLATE , LC_CTYPE , LC_MESSAGES , LC_MONETARY , LC_NUMERIC ,
- *     LC_TIME ) environment variables. This can be used by applications to
- *     determine the language to use for error messages and instructions, collating
- *     sequences, date formats, and so on.
- * LC_ALL
- *     This variable shall determine the values for all locale categories. The
- *     value of the LC_ALL environment variable has precedence over any of the
- *     other environment variables starting with LC_ ( LC_COLLATE , LC_CTYPE ,
- *     LC_MESSAGES , LC_MONETARY , LC_NUMERIC , LC_TIME ) and the LANG environment
- *     variable.
- * LC_COLLATE
- *     This variable shall determine the locale category for character collation.
- *     It determines collation information for regular expressions and sorting,
- *     including equivalence classes and multi-character collating elements, in
- *     various utilities and the strcoll() and strxfrm() functions. Additional
- *     semantics of this variable, if any, are implementation-defined.
- * LC_CTYPE
- *     This variable shall determine the locale category for character handling
- *     functions, such as tolower(), toupper(), and isalpha(). This environment
- *     variable determines the interpretation of sequences of bytes of text data
- *     as characters (for example, single as opposed to multi-byte characters),
- *     the classification of characters (for example, alpha, digit, graph), and
- *     the behavior of character classes. Additional semantics of this variable,
- *    if any, are implementation-defined.
- * LC_MESSAGES
- *     This variable shall determine the locale category for processing affirmative
- *     and negative responses and the language and cultural conventions in which
- *     messages should be written. [XSI] [Option Start]  It also affects the behavior
- *     of the catopen() function in determining the message catalog. [Option End]
- *     Additional semantics of this variable, if any, are implementation-defined.
- *     The language and cultural conventions of diagnostic and informative messages
- *     whose format is unspecified by IEEE Std 1003.1-2001 should be affected by
- *     the setting of LC_MESSAGES .
- * LC_MONETARY
- *     This variable shall determine the locale category for monetary-related
- *     numeric formatting information. Additional semantics of this variable, if
- *     any, are implementation-defined.
- * LC_NUMERIC
- *     This variable shall determine the locale category for numeric formatting
- *     (for example, thousands separator and radix character) information in
- *     various utilities as well as the formatted I/O operations in printf() and
- *     scanf() and the string conversion functions in strtod(). Additional semantics
- *     of this variable, if any, are implementation-defined.
- * LC_TIME
- *     This variable shall determine the locale category for date and time formatting
- *     information. It affects the behavior of the time functions in strftime().
- *     Additional semantics of this variable, if any, are implementation-defined.
- *
- *
- * The values of locale categories shall be determined by a precedence order; the
- * first condition met below determines the value:
- *
- *    1. If the LC_ALL environment variable is defined and is not null, the value
- *       of LC_ALL shall be used.
- *    2. If the LC_* environment variable ( LC_COLLATE , LC_CTYPE , LC_MESSAGES ,
- *       LC_MONETARY , LC_NUMERIC , LC_TIME ) is defined and is not null, the value
- *       of the environment variable shall be used to initialize the category that
- *       corresponds to the environment variable.
- *    3. If the LANG environment variable is defined and is not null, the value of
- *       the LANG environment variable shall be used.
- *    4. If the LANG environment variable is not set or is set to the empty string,
- *       the implementation-defined default locale shall be used.
- *
- */
-const gchar *get_locale (void)
-{
-    const gchar *loc;
-    
-    if ((loc = g_getenv("LC_ALL")) && *loc)
-        return loc;
-
-    else if ((loc = g_getenv("LC_CTYPE")) && *loc)
-        return loc;
-
-    else if ((loc = g_getenv("LANG")) && *loc)
-        return loc;
-
-     else
-         return NULL;
-}
-
-
 
 /*
  * convert_string : (don't use with UTF-16 strings)
@@ -535,11 +379,8 @@ filename_from_display (const gchar *string)
     /* Try alternative encodings. */
     if (!ret)
     {
-        const gchar *legacy_encoding;
+        const gchar* legacy_encoding = get_fallback_encoding();
 
-        /* Guess the legacy (pre-Unicode) filesystem encoding from the locale.
-         * For example, fr_FR.UTF-8 => fr_FR => ISO-8859-1. */
-        legacy_encoding = get_encoding_from_locale (get_locale ());
         ret = g_convert (string, -1, legacy_encoding, "UTF-8", NULL, NULL,
                          &error);
 
@@ -610,7 +451,7 @@ gchar* Convert_Invalid_Utf8_String(const gchar *string, gssize len)
 
 	/* Guess the legacy (pre-Unicode) encoding associated with the locale.
 	 * For example, fr_FR.UTF-8 => fr_FR => ISO-8859-1. */
-	const gchar *legacy_encoding = get_encoding_from_locale(get_locale());
+	const gchar *legacy_encoding = get_fallback_encoding();
 	GError *error = NULL;
 	gchar* ret = g_convert(string, len, "UTF-8", legacy_encoding, NULL, NULL, &error);
 	if (ret)

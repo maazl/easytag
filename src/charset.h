@@ -23,8 +23,10 @@
 
 #include <gtk/gtk.h>
 
-const char  *get_encoding_from_locale (const char *locale);
-const gchar *get_locale               (void);
+/// Return the encoding used when an invalid UTF-8 string is parsed from a file.
+/// @remarks This helps to read files that have been created before Linux distributions switched to UTF-8.
+/// On Windows the common 8 bit code pages for the current language are used.
+const gchar* get_fallback_encoding();
 
 gchar *convert_string   (const gchar *string, const gchar *from_codeset, const gchar *to_codeset, const gboolean display_error);
 gchar *convert_string_1 (const gchar *string, gssize length, const gchar *from_codeset, const gchar *to_codeset, const gboolean display_error);
@@ -37,8 +39,5 @@ gchar *Convert_Invalid_Utf8_String (const gchar *string, gssize len);
 
 void Charset_Populate_Combobox (GtkComboBox *combo, gint select_charset);
 const gchar * et_charset_get_name_from_index (guint index);
-
-void Charset_Insert_Locales_Init    (void);
-void Charset_Insert_Locales_Destroy (void);
 
 #endif /* ET_CHARSET_H_ */
