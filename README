@@ -1,19 +1,21 @@
 README for EasyTAG
 ==================
 
-Home page: https://wiki.gnome.org/Apps/EasyTAG/
-Discussion forum: https://discourse.gnome.org/tag/easytag
+Home page: https://github.com/maazl/easytag
+
+This is an extended version not officially supported by the Gnome team.
+It adds plenty much of new features and fixes several issues. See NEWS file.
+
+Original home page: https://wiki.gnome.org/Apps/EasyTAG/
+Original discussion forum: https://discourse.gnome.org/tag/easytag
 
 Description
 -----------
 
-EasyTAG is a utility for viewing and editing tags for MP3, MP2, FLAC, Ogg
-Vorbis, Speex and Opus, MP4/AAC, MusePack, Monkey's Audio and WavPack files.
+EasyTAG is a utility for viewing and editing tags of almost any audio files.
+It can load several thousand files at once and especially supports mass changes.
 Its simple and nice GTK+ interface makes tagging easier under GNU/Linux or
 Windows.
-
-This is an extended version not officially supported by the Gnome team.
-It adds plenty much of new features. See NEWS file.
 
 
 Features
@@ -26,15 +28,13 @@ Currently EasyTAG supports the following:
   (MP4/AAC tag), MusePack, Monkey's Audio and WavPack files (APE tag), ASF/WMA
   (Windows Media)
 * can edit more tag fields : Title, Artist, Album, Disc Album, Year, Track
-  Number, Genre, Comment, Composer, Original Artist/Performer, Copyright, URL
-  and Encoder name
+  Number, Genre, Comment, Description, Version, Composer, Original Artist/Performer,
+  Copyright, URL and Encoder name
 * auto tagging: parse filename and directory to complete automatically the
   fields (using masks)
 * ability to rename files and directories from the tag (using masks) or by
   loading a text file
-* ReplayGain analysis
 * process selected files of the selected directory
-* ability to browse subdirectories
 * recursion for tagging, removing, renaming, saving…
 * can set a field (artist, title, …) to all other selected files
 * read file header information (bitrate, time, …) and display them
@@ -43,14 +43,13 @@ Currently EasyTAG supports the following:
 * ability to process fields of tag and filename (convert letters into
   upper case, lower case, …)
 * ability to open a directory or a file with an external program
+* add and calculate ReplayGain tags
+* AcoustID fingerprinting with lookup 
 * CDDB support for manual or automatic search
 * a tree based browser or a view by Artist & Album
 * a list to select files
 * a playlist generator window
 * a file searching window
-* simple and explicit interface!
-* optional Nautilus extension, for opening of files and directories through the
-  Nautilus context menu
 * Brazilian Portuguese, Bulgarian, Chinese, Czech, Danish, Dutch, French,
   German, Greek, Hungarian, Italian, Japanese, Polish, Romanian, Russian,
   Spanish, Swedish and Ukrainian translation languages
@@ -62,22 +61,24 @@ Installation
 
 ### Requirements
 
-* GLib version greater than 2.58.0 (https://www.gtk.org)
-* GTK+ version greater than 3.14.0 (https://www.gtk.org)
-* libid3tag (https://www.underbit.com/products/mad) (if not deactivated by './configure --disable-mp3')
-* id3lib version greater than 3.7.12 (https://id3lib.sourceforge.net/) (Recommended: id3lib-3.8.3) (if not deactivated by './configure --disable-id3v23')
-* flac (https://xiph.org/flac/) (if not deactivated by './configure --disable-flac')
-* libogg and libvorbis (https://xiph.org/vorbis/) (if not deactivated by './configure --disable-ogg')
-* libsoup (https://wiki.gnome.org/Projects/libsoup) (if not deactivated for './configure --disable-cddb')
-* opus and opusfile (https://www.opus-codec.org/) (if not deactivated by './configure --disable-opus')
-* taglib >= 1.10 (https://taglib.org/) recommended >= 2.0 (if not deactivated by './configure --disable-mp4')
-* wavpack (https://www.wavpack.com/) (if not deactivated by './configure --disable-wavpack')
-* libavutil >= 56, libavcodec >= 58, libavformat >= 58, libswresample >= 3.5 (https://ffmpeg.org/documentation.html) (required for ReplayGain analysis if not deactivated by ./configure --disabble-replaygain)
+* GLib >= 2.58.0 (https://www.gtk.org)
+* GTK+ >= 3.16.0 (https://www.gtk.org)
+* libid3tag (https://www.underbit.com/products/mad) (if not deactivated by `./configure --disable-mp3`)
+* id3lib >= 3.7.12 (https://id3lib.sourceforge.net/) (Recommended: id3lib-3.8.3) (if not deactivated by `./configure --disable-id3v23`)
+* libflac >= 1.1.4 (https://xiph.org/flac/) (if not deactivated by `./configure --disable-flac`)
+* libogg and libvorbis (https://xiph.org/vorbis/) (if not deactivated by `./configure --disable-ogg`)
+* libopus and libopusfile (https://www.opus-codec.org/) (if not deactivated by `./configure --disable-opus`)
+* libspeex (if not deactivated by `./configure --disable-speex`)
+* taglib >= 1.10 recommended >= 2.0 (https://taglib.org/) (if not deactivated by `./configure --disable-mp4 --disable-asf`)
+* wavpack >= 4.40 (https://www.wavpack.com/) (if not deactivated by `./configure --disable-wavpack`)
+* libavutil >= 56, libavcodec >= 58, libavformat >= 58, libswresample >= 3.5 (https://ffmpeg.org/documentation.html) (if not deactivated by `./configure --disabble-replaygain --disable-acoustid`)
+* libsoup-2.4 >= 2.42 (https://wiki.gnome.org/Projects/libsoup) (if not deactivated by `./configure --disable-cddb --disable-acoustid`)
+* libchromaprint >= 1.4 (https://acoustid.org/chromaprint) (if not deactivated by `./configure --disable-acoustid`)
+* json-glib-1.0 >= 1.4 (if not deactivated by `./configure --disable-acoustid`)
 * yelp (https://wiki.gnome.org/Apps/Yelp) is required at runtime for showing the user help
 * yelp-tools (https://gitlab.gnome.org/GNOME/yelp-tools)
-* libc 6 (glibc 2.1) or greater
-* gettext (if not deactivated by './configure --disable-nls')
-- autopoint
+* gettext >= 0.19.8 (if not deactivated by `./configure --disable-nls`)
+* autopoint
 
 ### Compilation instructions
 
@@ -101,6 +102,10 @@ sudo cp data/org.gnome.EasyTAG.gschema.xml /usr/share/glib-2.0/schemas
 sudo glib-compile-schemas /usr/share/glib-2.0/schemas/
 
 If uninstalling, the files should be removed and the schema cache updated.
+
+In debug builds an additional application local serach path is automaticall added $XDG_DATA_DIRS.
+This prefers the just compiles schema even if the new version has not yet been installed.
+
 
 License
 -------
